@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0b100d;
+  --bg-2: #141c16;
+  --grinch: #9ccb43;
+  --deep: #263f29;
+  --glow: #b9e66a;
+  --red: #a83335;
+  --gold: #c9a96e;
+  --text: #f2f0e8;
+  --text-2: #a8ada3;
+  --danger: #c84b45;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-grinch: var(--grinch);
+  --color-deep: var(--deep);
+  --color-glow: var(--glow);
+  --color-noel: var(--red);
+  --color-gold: var(--gold);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-danger: var(--danger);
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-spray: var(--font-spray), "Permanent Marker", cursive;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.012); }
+}
+.grinch-breathe {
+  animation: breathe 6.5s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+.film-grain {
+  animation: grain 0.9s steps(1) infinite;
+}
+
+/* words of a speech bubble appear one after the other (delay set inline) */
+@keyframes wordin {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+.word-in { opacity: 0; animation: wordin 0.2s ease-out forwards; }
+
+/* twinkling sky */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.65); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+.star {
+  animation: twinkle var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+  box-shadow: 0 0 6px rgba(242, 240, 232, 0.65);
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  45%, 55% { opacity: 1; transform: scale(1) rotate(25deg); }
+}
+.sparkle {
+  animation: glint var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 244, 214, 0.9));
+}
+.sparkle::before,
+.sparkle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: linear-gradient(90deg, transparent, #fff6dc, transparent);
+}
+.sparkle::before { width: 100%; height: 2px; transform: translate(-50%, -50%); }
+.sparkle::after { width: 2px; height: 100%; transform: translate(-50%, -50%); background: linear-gradient(180deg, transparent, #fff6dc, transparent); }
+
+/* the break: scanlines and torn bars flash on top of the scene */
+@keyframes glitch-bar {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 1; transform: translateX(-8%); }
+  60% { opacity: 0; }
+  80% { opacity: 0.7; transform: translateX(7%); }
+}
+.glitch-bar { animation: glitch-bar 0.22s steps(1) infinite; mix-blend-mode: screen; }
+.scanlines { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.38) 0 2px, transparent 2px 5px); }
+
+/* the Grinch pacing along the bottom edge of the end card; the bubble never leaves the screen */
+@keyframes grinch-patrol {
+  from { left: max(125px, 16%); }
+  to { left: min(calc(100% - 125px), 84%); }
+}
+@keyframes grinch-sway {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+.grinch-patrol { animation: grinch-patrol 7s ease-in-out 3.2s infinite alternate both; left: max(125px, 16%); }
+.grinch-sway { animation: grinch-sway 7s ease-in-out 3.2s infinite alternate both; }
+@media (prefers-reduced-motion: reduce) {
+  .grinch-patrol, .grinch-sway { animation: none; left: 50%; }
+}
+/* ts 1795809192 */
