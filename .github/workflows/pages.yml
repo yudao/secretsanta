@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # served at the root of thegrinch.kodaskills.co (public/CNAME): no sub-path prefix needed
+      # served at the root of secretsanta.kodaskills.co (public/CNAME): no sub-path prefix needed
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

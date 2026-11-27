@@ -24,10 +24,31 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const SITE = "https://secretsanta.kodaskills.co";
+// nothing here may give the Grinch away: he is the surprise of the intro
+const PREVIEW = "Quelqu'un m'a tiré au sort… Entre, si tu l'oses.";
+
 export const metadata: Metadata = {
-  title: "THE GRINCH : LES DOSSIERS",
+  metadataBase: new URL(SITE),
+  title: "OPÉRATION SECRET SANTA",
   description: "Une aventure de Noël · 2026",
   robots: { index: false, follow: false },
+  // the card WhatsApp (and any messenger) shows when the link is shared
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Opération Secret Santa",
+    title: "Opération Secret Santa",
+    description: PREVIEW,
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 800,
+        alt: "Une maison sur un rocher enneigé, des lumières vertes aux fenêtres",
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
