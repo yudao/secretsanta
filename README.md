@@ -87,22 +87,64 @@ Un cadeau, dans `src/data/gifts.ts`, ressemble à ça :
 
 Cinq types, tous dans `src/data/challenges.ts` : `code`, `memory`, `riddle`, `laser`, `detective`. Chacune a une introduction, des indices, des messages de réussite et d'échec, et un nombre d'erreurs permises avant que le Grinch claque le coffre (sans pénalité, on recommence). Copie une épreuve existante et change-la, c'est le plus simple.
 
-## Mettre en ligne
+## Mettre en ligne en 5 minutes (fork → GitHub Pages)
 
-Le site est 100 % statique (`output: "export"`), donc n'importe quel hébergeur de fichiers fait l'affaire. Le dépôt est déjà prêt pour **GitHub Pages**.
+Le chemin le plus court : tout se fait dans le navigateur, sans installer quoi que ce soit.
 
-1. Dans le dépôt : *Settings → Pages → Source : **GitHub Actions***.
-2. Chaque push sur `main` lance `.github/workflows/pages.yml` : installation, tests, build, publication.
-3. **Ton propre domaine** : mets-le dans `public/CNAME` (une seule ligne), crée chez ton registrar un enregistrement `CNAME` qui pointe vers `<ton-pseudo>.github.io`, puis active *Enforce HTTPS* dans les réglages Pages.
-4. **Sans domaine** (adresse `<pseudo>.github.io/<repo>`) : supprime `public/CNAME` et ajoute `NEXT_PUBLIC_BASE_PATH: /<repo>` à l'étape `npm run build` du workflow.
+1. **Fork** : clique sur *Fork* en haut de cette page.
+2. **Active Pages** dans ton fork : *Settings → Pages → Source : **GitHub Actions***. À faire avant le premier déploiement, sinon la publication échoue.
+3. **Active les workflows** : onglet *Actions* → *I understand my workflows, go ahead and enable them*. GitHub les coupe par défaut sur les forks.
+4. **Supprime `public/CNAME`** : ouvre le fichier sur GitHub, icône poubelle, *Commit changes*. Ce fichier réserve l'adresse de l'auteur, il n'a rien à faire chez toi. Ce commit lance le premier déploiement.
+5. **Mets ta liste** : ouvre `src/data/gifts.ts` (icône crayon) et remplace les cadeaux, puis envoie tes photos par *Add file → Upload files* dans `public/gifts/`. Chaque commit sur `main` redéploie.
+6. **Attends environ 2 minutes** (onglet *Actions*, pastille verte). Ton site est sur `https://<ton-pseudo>.github.io/<nom-du-fork>/`, l'adresse exacte s'affiche dans *Settings → Pages*.
 
-Ailleurs (Netlify, Cloudflare Pages, Vercel, un bucket) : `npm run build`, puis tu sers le dossier `out/`.
+Dernier détail : dans `src/app/layout.tsx`, remplace la constante `SITE` par l'adresse de l'étape 6 (sans slash final). Sinon la carte d'aperçu WhatsApp pointe vers l'adresse de l'auteur.
+
+Si ça casse, l'onglet *Actions* dit pourquoi : le workflow lance aussi les tests, et une épreuve mal écrite fait râler le build exprès.
+
+### Avec ton propre domaine (facultatif)
+
+1. Garde `public/CNAME` et mets-y ton adresse, une seule ligne (`noel.example.com`).
+2. Chez ton registrar, crée un enregistrement `CNAME` de `noel` vers `<ton-pseudo>.github.io`.
+3. *Settings → Pages* : attends la validation du DNS, puis coche *Enforce HTTPS*.
+4. Mets la même adresse dans la constante `SITE` de `src/app/layout.tsx`.
+
+Avec un `CNAME`, le site est servi à la racine du domaine. Sans, le workflow ajoute tout seul le préfixe `/<nom-du-fork>` : tu n'as rien à régler.
+
+## Pour les développeurs : build à la main, hébergement libre
+
+Le site est **100 % statique** (`output: "export"`) : `npm run build` écrit tout dans `out/`, et n'importe quel hébergeur de fichiers fait l'affaire. Aucun serveur Node à garder en vie.
+
+```bash
+npm ci
+npm test                 # facultatif, mais le Grinch aime les tests qui passent
+npm run build            # → out/
+npm run preview          # vérifier en local : http://localhost:4173
+```
+
+Ensuite, tu déposes `out/` où tu veux :
+
+| Hébergeur | Réglage |
+|---|---|
+| **Netlify** | Build command `npm run build`, publish directory `out` |
+| **Cloudflare Pages** | Build command `npm run build`, output directory `out` |
+| **Vercel** | Il détecte Next.js, l'export statique est servi tel quel |
+| **Ton serveur** (nginx, Caddy, Apache) | `rsync -a --delete out/ user@serveur:/var/www/noel/` |
+| **Bucket** (S3, R2, GCS) | Envoie le contenu de `out/`, avec `index.html` comme page d'accueil |
+
+À savoir :
+
+- **Sous-chemin** : si le site n'est pas servi à la racine (`https://exemple.com/noel/`), construis avec `NEXT_PUBLIC_BASE_PATH=/noel npm run build`. À la racine d'un domaine, ne mets rien.
+- **`public/CNAME` et `.github/workflows/pages.yml`** ne servent qu'à GitHub Pages. Ailleurs, supprime-les sans remords.
+- **Nouveau cadeau, nouvelle photo ?** Rebuild, puis redépose `out/`. Les données sont compilées dans le site.
+- **Sers le site en `https://`** : en `http://`, le bouton « copier la liste » passe par une méthode de secours moins fiable.
+- `npm run dev` accepte un téléphone du même Wi-Fi (`http://<ip-du-mac>:3000`) : adapte `allowedDevOrigins` dans `next.config.ts` à ton réseau.
 
 ## Discrétion
 
 - Le site est en `noindex` : les moteurs de recherche ne le listent pas. Le seul moyen d'y entrer, c'est le lien.
 - **Le dépôt est public, donc `gifts.ts` aussi.** Quelqu'un qui fouille le code verra la liste. Pour un vrai secret, garde ta copie en dépôt privé.
-- Rien dans le titre, l'aperçu ou l'adresse ne mentionne le Grinch : c'est la surprise de l'intro. Garde ça en tête si tu changes `PREVIEW`.
+- Rien dans le titre, l'aperçu, l'icône de l'onglet ou l'adresse ne mentionne le Grinch : c'est la surprise de l'intro. Garde ça en tête si tu changes `PREVIEW`.
 
 ## Faire ton propre Grinch
 

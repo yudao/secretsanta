@@ -26,8 +26,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # served at the root of secretsanta.kodaskills.co (public/CNAME): no sub-path prefix needed
-      - run: npm run build
+      # custom domain (public/CNAME): the site is served from the root. Without it (a fork on
+      # <user>.github.io/<repo>) it lives under /<repo>, so the build needs that prefix.
+      - name: Build
+        run: |
+          if [ ! -f public/CNAME ]; then
+            export NEXT_PUBLIC_BASE_PATH="/${{ github.event.repository.name }}"
+          fi
+          npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
