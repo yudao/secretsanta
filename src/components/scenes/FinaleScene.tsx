@@ -6,6 +6,7 @@ import { GrinchDialogue } from "@/components/character/GrinchDialogue";
 import { GrinchPortrait } from "@/components/character/GrinchPortrait";
 import { useDialogue } from "@/components/character/useDialogue";
 import { Button } from "@/components/ui/Button";
+import { Credits } from "@/components/ui/Credits";
 import { ShareList } from "@/components/ui/ShareList";
 import type { Gift } from "@/types/gift";
 import { FINALE_LAST, FINALE_LINES } from "@/data/dialogue";
@@ -152,7 +153,7 @@ export function FinaleScene({
 
       {phase === "end" && (
         <motion.div
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-5 px-6 pb-40 text-center sm:pb-52"
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center-safe gap-5 overflow-y-auto px-6 pb-40 text-center sm:pb-52"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.6 }}
@@ -173,6 +174,7 @@ export function FinaleScene({
           <Button variant="ghost" onClick={onRestart}>
             Rejouer
           </Button>
+          <Credits />
         </motion.div>
       )}
     </div>
